@@ -1,0 +1,30 @@
+{
+ "name": "RMD Stop Relâmpago",
+ "short_name": "Stop Relâmpago",
+ "id": "/stop/",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#5b2a9c",
+ "theme_color": "#5b2a9c",
+ "description": "Sai a letra e o tema da Bíblia, e a equipe responde antes de o sino bater.",
+ "icons": [
+  {
+   "src": "icones/icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/icone-mascaravel-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
