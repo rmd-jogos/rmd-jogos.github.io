@@ -1,0 +1,30 @@
+{
+ "name": "RMD Chuva de Maná",
+ "short_name": "Chuva de Maná",
+ "id": "/estudo-estatistico/mana/",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#b5652f",
+ "theme_color": "#b5652f",
+ "description": "Corra com o cesto e colha o pão do céu, sozinho ou com a turma.",
+ "icons": [
+  {
+   "src": "icones/icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/icone-mascaravel-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
