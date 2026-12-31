@@ -56,6 +56,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:6px}.temas{d
 label{display:grid;gap:5px}input{min-height:54px;border:4px solid var(--n);border-radius:16px;padding:6px 14px;background:#f2f7ff;color:#0b2a55;width:100%}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<script src="jogos/controle.js"></script>
 </head>
 <body>
 <main class="folga">
@@ -65,7 +66,7 @@ label{display:grid;gap:5px}input{min-height:54px;border:4px solid var(--n);borde
   <div class="grade"></div>
   <button class="instala" id="instala" hidden>Instalar no aparelho</button>
 </main>
-<dialog id="d"><form method="dialog"><h2>Ajustes</h2><fieldset><legend>Cores da tela</legend><div class="temas"><button type="button" data-t="claro" style="background:#ffd21f;color:#0b2a55">Claro</button><button type="button" data-t="medio" style="background:#3f8cf0;color:#fff">Médio</button><button type="button" data-t="escuro" style="background:#101c46;color:#fff">Escuro</button></div></fieldset><label>Nome que aparece no topo<input id="inome" maxlength="28" placeholder="RMD Jogos"></label><button class="jogar" value="ok">Pronto</button></form></dialog>
+<dialog id="d"><form method="dialog"><h2>Ajustes</h2><fieldset><legend>Cores da tela</legend><div class="temas"><button type="button" data-t="claro" style="background:#ffd21f;color:#0b2a55">Claro</button><button type="button" data-t="medio" style="background:#3f8cf0;color:#fff">Médio</button><button type="button" data-t="escuro" style="background:#101c46;color:#fff">Escuro</button></div></fieldset><label>Nome que aparece no topo<input id="inome" maxlength="28" placeholder="RMD Jogos"></label><p style="margin:0;font-size:15px;line-height:1.35">Contamos as partidas deste aparelho para saber quais jogos agradam mais. Se você entrou por um link pessoal, quem enviou o link vê essa contagem com o nome que deu a você.</p><button class="jogar" value="ok">Pronto</button><a href="admin/" style="color:inherit;justify-self:center;min-height:44px;display:grid;place-items:center">Entrar como administrador</a></form></dialog>
 <script>
 const J = [ // pasta, nome, frase, onde aparece
   ['mae', 'Mãe de Mão Certeira', 'O chinelo voa, os filhos correm e o pai defende. Eita lapada!', 'so turma 3d'],
@@ -94,13 +95,17 @@ const J = [ // pasta, nome, frase, onde aparece
   ['jerico', 'Muralhas de Jericó', 'Complete os versículos e derrube o muro juntos.', 'turma quiz'],
   ['leilao', 'Leilão Maluco', 'Dê lances em caixas surpresa. Pode vir prêmio ou mico!', 'turma'],
   ['impostor', 'Impostor', 'Todos sabem a palavra, menos um. Descubra quem é.', 'turma'],
-  ['cidade', 'Cidade Dorme', 'Ache os infiltrados antes que o muro pare.', 'turma']];
+  ['cidade', 'Cidade Dorme', 'Ache os infiltrados antes que o muro pare.', 'turma'],
+  ['stop', 'Stop Relâmpago', 'Sai a letra, sai o tema. Fale antes de o sino bater!', 'turma 3d novo']];
 const F = [['', 'Todos'], ['so', 'Jogar sozinho'], ['turma', 'Com a turma'], ['tab', 'Tabuleiro'], ['memo', 'Memória'], ['3d', 'Em 3D'], ['quiz', 'Perguntas da Bíblia']];
 const $ = (s) => document.querySelector(s), le = (k) => { try { return localStorage.getItem('rmd3d_' + k) || ''; } catch { return ''; } }, grava = (k, v) => { try { localStorage.setItem('rmd3d_' + k, v); } catch {} };
-const mostra = (f) => { document.querySelectorAll('.filtros button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === f)); $('.grade').innerHTML = J.filter((j) => !f || j[3].split(' ').includes(f)).map(([p, n, t, q]) => `<a class="jogo" href="${p}/"><img src="jogos/fotos/${p}.jpg" alt="" loading="lazy" width="640" height="427"><div><img src="${p}/icones/icone-192.png" alt="" loading="lazy"><b class="t">${n}</b></div><p>${t}</p><div class="pe" style="display:flex"><small>${q.includes('so') ? 'Sozinho ou com a turma' : 'Com a turma'}</small><span class="jogar">Jogar</span></div></a>`).join(''); };
+let L = J; const ctl = () => { const c = window.RMDCTL; L = J.filter(([p, , , q]) => c && c.jogos ? c.jogos.includes(p) : !q.includes('novo')); }; ctl();
+const mostra = (f) => { mostra.f = f;  document.querySelectorAll('.filtros button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === f)); $('.grade').innerHTML = L.filter((j) => !f || j[3].split(' ').includes(f)).map(([p, n, t, q]) => `<a class="jogo" href="${p}/"><img src="jogos/fotos/${p}.jpg" alt="" loading="lazy" width="640" height="427"><div><img src="${p}/icones/icone-192.png" alt="" loading="lazy"><b class="t">${n}</b></div><p>${t}</p><div class="pe" style="display:flex"><small>${q.includes('so') ? 'Sozinho ou com a turma' : 'Com a turma'}</small><span class="jogar">Jogar</span></div></a>`).join(''); };
 $('.filtros').innerHTML = F.map(([f, n]) => `<button data-f="${f}">${n}</button>`).join(''); $('.filtros').onclick = (e) => { const b = e.target.closest('button'); if (b) mostra(b.dataset.f); }; mostra('');
-const d = J[Math.floor(Date.now() / 864e5) % 12]; $('#capa').href = `${d[0]}/`; $('#capa img').src = `jogos/fotos/${d[0]}-g.jpg`; $('#capa h2').textContent = d[1];
-const nome = () => { const n = le('marca') || 'RMD Jogos'; $('#nome').textContent = n; document.title = n; }, tema = (t) => { document.documentElement.dataset.tema = t; $('meta[name=theme-color]').content = { claro: '#ffd21f', medio: '#3f8cf0', escuro: '#101c46' }[t]; document.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === t)); };
+const capa = () => { const g = L.filter((j) => J.indexOf(j) < 12), l = g.length ? g : L, d = l[Math.floor(Date.now() / 864e5) % l.length]; $('#capa').hidden = !d; if (!d) return; $('#capa').href = `${d[0]}/`; $('#capa img').src = `jogos/fotos/${d[0]}${g.length ? '-g' : ''}.jpg`; $('#capa h2').textContent = d[1]; }; capa();
+addEventListener('rmdctl', () => { const a = L.map((j) => j[0]).join(); ctl(); nome(); if (a !== L.map((j) => j[0]).join()) { if (mostra.f && !L.some((j) => j[3].split(' ').includes(mostra.f))) mostra.f = ''; mostra(mostra.f); capa(); } filtra(); });
+const filtra = () => document.querySelectorAll('.filtros button').forEach((b) => { b.hidden = L.length < 4 || !!b.dataset.f && !L.some((j) => j[3].split(' ').includes(b.dataset.f)); }); filtra();
+const nome = () => { const n = le('marca') || (window.RMDCTL && RMDCTL.nome) || 'RMD Jogos'; $('#nome').textContent = n; document.title = n; }, tema = (t) => { document.documentElement.dataset.tema = t; $('meta[name=theme-color]').content = { claro: '#ffd21f', medio: '#3f8cf0', escuro: '#101c46' }[t]; document.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === t)); };
 nome(); tema(le('tema') || 'claro'); document.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { grava('tema', b.dataset.t); tema(b.dataset.t); }; }); $('#ajustes').onclick = () => { $('#inome').value = le('marca'); $('#d').showModal(); }; $('#d').onclose = () => { grava('marca', $('#inome').value.trim()); nome(); };
 let pede; addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pede = e; $('#instala').hidden = false; }); $('#instala').onclick = () => { $('#instala').hidden = true; if (pede) pede.prompt(); };
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
