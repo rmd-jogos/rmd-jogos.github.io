@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RMD Jogos">
 <meta property="og:title" content="RMD Jogos">
-<meta property="og:description" content="26 jogos para brincar sozinho ou com a turma. É só abrir, escolher e jogar.">
+<meta property="og:description" content="27 jogos para brincar sozinho ou com a turma. É só abrir, escolher e jogar.">
 <meta property="og:url" content="https://rmd-jogos.github.io/">
 <meta property="og:image" content="https://rmd-jogos.github.io/jogos/cartao.jpg">
 <meta property="og:image:width" content="1200">
@@ -69,6 +69,7 @@ label{display:grid;gap:5px}input{min-height:54px;border:4px solid var(--n);borde
 <script>
 const J = [ // pasta, nome, frase, onde aparece
   ['mae', 'Mãe de Mão Certeira', 'O chinelo voa, os filhos correm e o pai defende. Eita lapada!', 'so turma 3d'],
+  ['mana', 'Chuva de Maná', 'Corra com o cesto e colha o pão que cai do céu.', 'so turma 3d'],
   ['canaa', 'Rumo a Canaã', 'O mar se abre! Caminhe do Egito à Terra Prometida.', 'so turma 3d tab'],
   ['ovelhas', 'Ovelhas do Bom Pastor', 'Leve o rebanho para casa e cuidado com o lobo.', 'so turma 3d tab'],
   ['dama', 'Dama no Vale de Elá', 'Israel contra os filisteus, com Davi e Golias.', 'so turma 3d tab'],
@@ -98,7 +99,7 @@ const F = [['', 'Todos'], ['so', 'Jogar sozinho'], ['turma', 'Com a turma'], ['t
 const $ = (s) => document.querySelector(s), le = (k) => { try { return localStorage.getItem('rmd3d_' + k) || ''; } catch { return ''; } }, grava = (k, v) => { try { localStorage.setItem('rmd3d_' + k, v); } catch {} };
 const mostra = (f) => { document.querySelectorAll('.filtros button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === f)); $('.grade').innerHTML = J.filter((j) => !f || j[3].split(' ').includes(f)).map(([p, n, t, q]) => `<a class="jogo" href="${p}/"><img src="jogos/fotos/${p}.jpg" alt="" loading="lazy" width="640" height="427"><div><img src="${p}/icones/icone-192.png" alt="" loading="lazy"><b class="t">${n}</b></div><p>${t}</p><div class="pe" style="display:flex"><small>${q.includes('so') ? 'Sozinho ou com a turma' : 'Com a turma'}</small><span class="jogar">Jogar</span></div></a>`).join(''); };
 $('.filtros').innerHTML = F.map(([f, n]) => `<button data-f="${f}">${n}</button>`).join(''); $('.filtros').onclick = (e) => { const b = e.target.closest('button'); if (b) mostra(b.dataset.f); }; mostra('');
-const d = J[Math.floor(Date.now() / 864e5) % 11]; $('#capa').href = `${d[0]}/`; $('#capa img').src = `jogos/fotos/${d[0]}-g.jpg`; $('#capa h2').textContent = d[1];
+const d = J[Math.floor(Date.now() / 864e5) % 12]; $('#capa').href = `${d[0]}/`; $('#capa img').src = `jogos/fotos/${d[0]}-g.jpg`; $('#capa h2').textContent = d[1];
 const nome = () => { const n = le('marca') || 'RMD Jogos'; $('#nome').textContent = n; document.title = n; }, tema = (t) => { document.documentElement.dataset.tema = t; $('meta[name=theme-color]').content = { claro: '#ffd21f', medio: '#3f8cf0', escuro: '#101c46' }[t]; document.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === t)); };
 nome(); tema(le('tema') || 'claro'); document.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { grava('tema', b.dataset.t); tema(b.dataset.t); }; }); $('#ajustes').onclick = () => { $('#inome').value = le('marca'); $('#d').showModal(); }; $('#d').onclose = () => { grava('marca', $('#inome').value.trim()); nome(); };
 let pede; addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pede = e; $('#instala').hidden = false; }); $('#instala').onclick = () => { $('#instala').hidden = true; if (pede) pede.prompt(); };
