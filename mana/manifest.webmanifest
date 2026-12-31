@@ -1,7 +1,7 @@
 {
  "name": "RMD Chuva de Maná",
  "short_name": "Chuva de Maná",
- "id": "/estudo-estatistico/mana/",
+ "id": "/mana/",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
