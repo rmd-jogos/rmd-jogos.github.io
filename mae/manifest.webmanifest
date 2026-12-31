@@ -1,0 +1,30 @@
+{
+ "name": "RMD Mãe de Mão Certeira",
+ "short_name": "Mãe Certeira",
+ "id": "/mae/",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#d93a7c",
+ "theme_color": "#d93a7c",
+ "description": "A mãe joga o chinelo, os filhos correm e o pai defende.",
+ "icons": [
+  {
+   "src": "icones/icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/icone-mascaravel-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
