@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   const API = { url: "https://cxzzutbijljjteapowuv.supabase.co", chave: "sb_publishable_aMDO3LAivnM7dSonKxzOKg_3eLGaNwy" };
-  const VERSAO = 10;
+  const VERSAO = 11;
   const $ = (s, r) => (r || document).querySelector(s);
   const app = $("#app");
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -62,6 +62,14 @@
   function vestir(m) { m = m === "infantil" ? m : "adulto"; if (document.documentElement.dataset.modo === m) return; document.documentElement.dataset.modo = m; const t = document.querySelector("meta[name=theme-color]"); if (t) t.content = m === "infantil" ? "#0C6FB4" : "#0A302D"; }
   const nl = (n) => "l" + Math.floor((n - 1) / 15); // cor da letra: B, I, N, G ou O
 
+  // 31/12/2026: cena em 3D, só no aparelho que sorteia (o celular de quem joga não baixa nada disso). Sem 3D ou lento, fica o desenho de sempre.
+  const C3 = () => window.CENA3 || null; let pediu3 = false;
+  function pedir3D() {
+    if (pediu3 || cfg().cena3d === false) return; pediu3 = true;
+    setTimeout(() => import("./cena3d.js?v=" + VERSAO).catch(() => { document.documentElement.classList.remove("tres"); }), 60);
+    window.addEventListener("cena3pronta", () => { if (/^#sala\//.test(location.hash) && H.est && C3()) C3().bolas(H.est.sorteados || [], true); });
+  }
+
   // ---------------- telas
   function telaInicio() {
     const meus = (ler("bingo_host_lista") || []).filter((h) => Date.now() - h.em < 3 * 86400000);
@@ -87,6 +95,7 @@
       <p class="suave mini" style="margin:8px 0 0">Para ver a barra do navegador de novo, toque no botão ⤡ no alto ou use o voltar do celular. Instalando o bingo (menu do navegador › Instalar app), ele já abre como aplicativo.</p></div>
     <div class="card"><h3>Som</h3><label style="display:flex;gap:12px;align-items:center;margin-top:10px;font-weight:600"><input type="checkbox" id="cfgVoz" ${c.voz === false ? "" : "checked"} style="width:22px;height:22px"> Falar a bola sorteada (no aparelho que sorteia)</label>
       <label style="display:flex;gap:12px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="cfgEfeitos" ${c.efeitos === false ? "" : "checked"} style="width:22px;height:22px"> Suspense com rufar de tambor antes de cada bola</label></div>
+    <div class="card"><h3>Cena em 3D</h3><label style="display:flex;gap:12px;align-items:center;margin-top:10px;font-weight:600"><input type="checkbox" id="cfg3d" ${c.cena3d === false ? "" : "checked"} style="width:22px;height:22px"> Mostrar o sorteio em 3D (no aparelho que sorteia). Desligue se a tela ficar lenta.</label></div>
     <div class="card"><h3>Brincadeiras</h3><label style="display:flex;gap:12px;align-items:center;margin-top:10px;font-weight:600"><input type="checkbox" id="cfgZoeira" ${c.brincadeiras === false ? "" : "checked"} style="width:22px;height:22px"> Falar e mostrar brincadeiras com o nome de quem está jogando (no aparelho que sorteia)</label></div>
     <button class="btn rosa cheio" style="margin-top:14px" data-acao="salvarEmpresa">Salvar os ajustes</button>
     <div class="rodape-rmd">RMD Bingo · versão ${VERSAO}</div>`;
@@ -183,11 +192,12 @@
       : `<button class="btn rosa grande" data-acao="novaRodada">🔄 Nova rodada (cartelas novas)</button>`}</div></div>`;
     $("#auto").addEventListener("change", (ev) => { H.auto = ev.target.checked; ligarAuto(); });
     if (H.nVistos === null) H.nVistos = s.length;
+    if (C3()) { if (s.length > H.nVistos && ult) C3().sai(ult, s); else if (s.length !== H.nVistos || !s.length || ult !== H.ultimaBola) C3().bolas(s, true); }
     if (s.length > H.nVistos && ult) { H.nVistos = s.length; anunciar(ult, s.length); } else if (s.length < H.nVistos) H.nVistos = s.length;
     H.ultimaBola = ult || null;
     if (H.estadoAnt === "aberta" && e.estado === "jogando") tocar("comecou", "Atenção, pessoal! Vai começar o bingo! Boa sorte!");
     H.estadoAnt = e.estado;
-    if (e.estado === "pausa" && ganh.length > Math.max(0, H.viuGanh)) { if (H.viuGanh >= 0) { confete(); fanfarra(); setTimeout(() => tocar("bingo", "Bingo! " + ganh[ganh.length - 1].nome), 500); } H.viuGanh = ganh.length; }
+    if (e.estado === "pausa" && ganh.length > Math.max(0, H.viuGanh)) { if (H.viuGanh >= 0) { if (C3()) C3().festa(); else confete(); fanfarra(); setTimeout(() => tocar("bingo", "Bingo! " + ganh[ganh.length - 1].nome), 500); } H.viuGanh = ganh.length; }
     else if (H.viuGanh < 0) H.viuGanh = ganh.length;
   }
   async function atualizarSala(primeira) {
@@ -196,7 +206,7 @@
       const e = await rpc("bingo_estado", { p_codigo: H.cod });
       if (!e) { app.innerHTML = `${topo("", "#inicio")}<div class="faixa alerta">Essa sala não existe mais.</div>`; return; }
       const mudou = !H.est || e.versao !== H.est.versao || e.estado !== H.est.estado || e.jogadores !== H.est.jogadores;
-      if (primeira) { H.ultimaBola = (e.sorteados || []).slice(-1)[0] || null; H.nVistos = (e.sorteados || []).length; H.estadoAnt = e.estado; preCarregarVozes(); }
+      if (primeira) { if (C3()) C3().bolas(e.sorteados || [], true); H.ultimaBola = (e.sorteados || []).slice(-1)[0] || null; H.nVistos = (e.sorteados || []).length; H.estadoAnt = e.estado; preCarregarVozes(); }
       if (H.suspense) return;
       H.est = e; vestir(e.modo);
       if (e.estado === "aberta") { try { H.jogs = await rpc("bingo_jogadores", { p_codigo: H.cod, p_host: H.host }); } catch (x) {} }
@@ -221,12 +231,13 @@
     let t = null;
     if (bola) { bola.classList.remove("nova", "vazia"); bola.classList.add("girando"); const m = bola.querySelector(".miolo");
       t = setInterval(() => { const n = 1 + Math.floor(Math.random() * 75); bola.className = "bola-grande girando " + nl(n); m.innerHTML = `<span class="letra">${letra(n)}</span><span class="numero">${n}</span>`; }, 90); }
+    if (C3()) C3().gira(true);
     tambor(1.6);
     const espera = new Promise((r) => setTimeout(r, 1650));
     let erro = null;
     try { await rpc("bingo_comandar", { p_codigo: H.cod, p_host: H.host, p_acao: "sortear" }); } catch (e) { erro = e; }
     await espera; clearInterval(t); H.suspense = false;
-    if (erro) { aviso(erro.message); if (erro.cod === "ACABARAM_AS_BOLAS") { H.auto = false; ligarAuto(); } desenharSala(); return; }
+    if (erro) { if (C3()) C3().para(); aviso(erro.message); if (erro.cod === "ACABARAM_AS_BOLAS") { H.auto = false; ligarAuto(); } desenharSala(); return; }
     prato(); await atualizarSala(false);
   }
 
@@ -287,10 +298,17 @@
     linhas.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
     return Math.min(...linhas.map((l) => l.filter((i) => !m[i]).length));
   }
+  // 31/12/2026: no modo infantil o carimbo é um desenho (coração, peixe, estrela, ovelha, sol) e pula na hora em que marca
+  const novo = (k, i, n, s) => (J.carimbo && String(J.carimbo.k) === String(k) && J.carimbo.i === i) || (!modoManual() && J.novaBola && s && n === s[s.length - 1]);
   function grade(nums, s, grande, marcas, numCartela) {
     const toque = marcas && modoManual(), agora = toque && s && s.length ? s[s.length - 1] : null;
     return `<div class="grade5">${LETRAS.map((L, i) => `<span class="cab l${i}">${L}</span>`).join("")}${nums.map((n, i) => n === 0 ? `<span class="c livre">${grande ? "★ LIVRE" : "★"}</span>`
-      : `<span class="c l${i % 5} ${(marcas ? marcas[i] : s && s.includes(n)) ? "marcado" : ""} ${toque ? "toca" : ""} ${n === agora && !(marcas && marcas[i]) ? "saiu-agora" : ""}" ${toque ? `data-acao="marcarCel" data-cart="${numCartela}" data-i="${i}" role="button"` : ""}>${n}</span>`).join("")}</div>`;
+      : `<span class="c l${i % 5} ${(marcas ? marcas[i] : s && s.includes(n)) ? "marcado" : ""} ${toque ? "toca" : ""} ${n === agora && !(marcas && marcas[i]) ? "saiu-agora" : ""} ${marcas && marcas[i] && novo(numCartela, i, n, s) ? "pula" : ""}" ${toque ? `data-acao="marcarCel" data-cart="${numCartela}" data-i="${i}" role="button"` : ""}>${n}</span>`).join("")}</div>`;
+  }
+  // a ovelhinha anda até o aprisco conforme a cartela vai completando (só no infantil)
+  function caminho(f, padrao, k) {
+    if (document.documentElement.dataset.modo !== "infantil") return ""; const total = padrao === "cheia" ? 24 : 5, p = Math.round((1 - Math.min(f, total) / total) * 100), de = (J.ovelhas = J.ovelhas || {})[k]; J.ovelhas[k] = p;
+    return `<div class="caminho" aria-hidden="true"><i style="width:${p}%"></i><span class="ovelha ${de != null && de !== p ? "anda" : ""}" style="--de:${de == null ? p : de}%;--p:${p}%">🐑</span><span class="aprisco">🏡</span></div>`;
   }
   function desenharJogo() {
     const e = J.est, corpo = $("#corpo"), barra = $("#barra"); if (!corpo) return;
@@ -304,15 +322,15 @@
       return;
     }
     const s = e.sorteados || [], ult = s[s.length - 1], ganh = e.ganhadores || [];
-    if (ult && ult !== J.ultimaBola) { J.ultimaBola = ult; if (navigator.vibrate) navigator.vibrate(60); }
+    J.novaBola = false; if (ult && ult !== J.ultimaBola) { J.novaBola = true; J.ultimaBola = ult; if (navigator.vibrate) navigator.vibrate(60); }
     corpo.innerHTML = `${!minhas.length ? '<div class="faixa alerta">As cartelas foram fechadas e você não escolheu nenhuma. Acompanhe o sorteio por aqui.</div>' : ""}
       ${ganh.length ? `<div class="ganhador"><div style="font-size:40px">🎉</div><h2>BINGO!</h2><p style="font-size:17px;margin:6px 0 0">${ganh.map((g) => `<b>${esc(g.nome)}</b> · cartela ${g.cartela}`).join("<br>")}</p>${e.estado === "pausa" ? '<p class="suave mini">Aguarde quem sorteia continuar.</p>' : ""}</div>` : ""}
       ${e.estado === "fim" ? '<div class="faixa ok">🏁 Bingo encerrado. Obrigado por jogar!</div>' : ""}
       <div class="card" style="display:flex;align-items:center;gap:16px">
-        <div class="bola-grande pequena ${ult ? "nova " + nl(ult) : "vazia"}"><div class="miolo">${ult ? `<span class="letra">${letra(ult)}</span><span class="numero">${ult}</span>` : "…"}</div></div>
+        <div class="bola-grande pequena ${ult ? (J.novaBola ? "nova rola " : "") + nl(ult) : "vazia"}"><div class="miolo">${ult ? `<span class="letra">${letra(ult)}</span><span class="numero">${ult}</span>` : "…"}</div></div>
         <div><b style="font-size:18px">${ult ? "Saiu " + letra(ult) + " " + ult : "Aguardando a primeira bola"}</b><p class="suave" style="margin:4px 0 0">${s.length} de 75 bolas</p><div class="ultimas" style="justify-content:flex-start">${s.slice(-5, -1).reverse().map((n) => `<span class="${nl(n)}">${n}</span>`).join("")}</div></div></div>
       <div class="minhas">${minhas.map((c) => { const m = marcasDe(c, s), f = faltaM(m, e.padrao), ok = f === 0;
-        return `<div class="cartela-jogo ${ok ? "ganhou" : f === 1 ? "quase" : ""}"><div class="num-cartela" style="display:flex;justify-content:space-between;margin-bottom:8px"><b>Cartela ${c.num}</b><span class="${f === 1 ? "" : "suave"}">${ok ? "🏆 Completou!" : f === 1 ? "⚡ Falta 1!" : "faltam " + f}</span></div>${grade(c.numeros, s, true, m, c.num)}
+        return `<div class="cartela-jogo ${ok ? "ganhou" : f === 1 ? "quase" : ""}"><div class="num-cartela" style="display:flex;justify-content:space-between;margin-bottom:8px"><b>Cartela ${c.num}</b><span class="${f === 1 ? "" : "suave"}">${ok ? "🏆 Completou!" : f === 1 ? "⚡ Falta 1!" : "faltam " + f}</span></div>${caminho(f, e.padrao, c.num)}${grade(c.numeros, s, true, m, c.num)}
           <div class="rodape-c"><label class="auto-sw"><input type="checkbox" data-acao="modoAuto" ${modoManual() ? "" : "checked"}><span class="trilho"><i></i></span><span><b>Automático</b><small>${modoManual() ? "Desligado: toque no número que saiu" : "Ligado: marca sozinha"}</small></span></label><button class="btn ${ok ? "verde" : ""}" data-acao="gritar" data-num="${c.num}" ${ok && e.estado !== "fim" ? "" : "disabled"}>📣 BINGO!</button></div></div>`; }).join("")}</div>`;
     barra.innerHTML = "";
     const minhaGanhou = ganh.some((g) => minhas.some((c) => c.num === g.cartela));
@@ -467,7 +485,7 @@
     else if (a === "modoBingo") location.hash = "#criar/" + b.dataset.m;
     else if (a === "irEntrar") location.hash = "#entrar";
     else if (a === "tema") { const c = cfg(); c.tema = b.dataset.t; salvarCfg(c); telaAjustes(); }
-    else if (a === "salvarEmpresa") { const c = cfg(); c.empresa = $("#cfgEmpresa").value.trim(); c.voz = $("#cfgVoz").checked; c.efeitos = $("#cfgEfeitos").checked; c.telaCheia = $("#cfgTela").checked; c.brincadeiras = $("#cfgZoeira").checked; salvarCfg(c); aviso("Salvo."); telaAjustes(); }
+    else if (a === "salvarEmpresa") { const c = cfg(); c.empresa = $("#cfgEmpresa").value.trim(); c.voz = $("#cfgVoz").checked; c.efeitos = $("#cfgEfeitos").checked; c.telaCheia = $("#cfgTela").checked; c.brincadeiras = $("#cfgZoeira").checked; const mudou3 = (c.cena3d !== false) !== $("#cfg3d").checked; c.cena3d = $("#cfg3d").checked; salvarCfg(c); if (mudou3) { location.reload(); return; } aviso("Salvo."); telaAjustes(); }
     else if (a === "compartilhar") {
       const cod = H.cod && /^#sala\//.test(location.hash) ? H.cod : J.cod, e = (/^#sala\//.test(location.hash) ? H.est : J.est) || {};
       const t = "🎱 Vem jogar bingo comigo" + (e.nome ? " (" + e.nome + ")" : "") + "!\nToque no link, coloque o seu nome e escolha as suas cartelas:\n" + linkSala(cod) + "\n\nCódigo da sala: " + cod;
@@ -492,7 +510,7 @@
     else if (a === "marcarCel") {
       const mm = marcasManuais(), k = b.dataset.cart, i = +b.dataset.i, lst = mm[k] || [];
       mm[k] = lst.includes(i) ? lst.filter((x) => x !== i) : lst.concat(i); gravar("bingo_marcas_" + J.cod, mm);
-      if (navigator.vibrate) navigator.vibrate(25); desenharJogo();
+      if (navigator.vibrate) navigator.vibrate(25); J.carimbo = mm[k].includes(i) ? { k, i } : null; desenharJogo(); J.carimbo = null;
     }
     else if (a === "telaCheia") alternarTelaCheia();
     else if (a === "gritar") {
@@ -506,10 +524,11 @@
   // 12/12/2026: na tela de quem sorteia (tablet/computador) a bola e os números ocupam a tela toda
   window.addEventListener("resize", () => { if (/^#sala\//.test(location.hash) && H.est && H.est.estado === "aberta") { clearTimeout(render.rz); render.rz = setTimeout(desenharSala, 250); } });
   function render() {
-    document.body.classList.remove("tela-palco", "tela-sala");
+    document.body.classList.remove("tela-palco", "tela-sala", "cinema"); if (C3()) C3().para();
     clearInterval(H.tAuto); H.auto = false;
     const h = (location.hash || "#inicio").slice(1).split("/");
     if (h[0] !== "sala" && h[0] !== "jogar") vestir(ler("bingo_modo_visual"));
+    if (["inicio", "criar", "sala"].includes(h[0])) pedir3D();
     if (h[0] === "criar") telaCriar(h[1]);
     else if (h[0] === "entrar") telaEntrar(h[1] || "");
     else if (h[0] === "ajustes") telaAjustes();
