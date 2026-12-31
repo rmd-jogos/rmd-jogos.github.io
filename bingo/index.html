@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="medio" data-modo="adulto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RMD Bingo</title>
+<meta name="description" content="Bingo no celular: quem cria sorteia, os outros entram pelo QR Code e jogam com a cartela no próprio celular.">
+<meta name="theme-color" content="#0A302D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RMD Bingo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/apple-180.png">
+<link rel="stylesheet" href="estilo.css?v=10">
+<link rel="stylesheet" href="mundo.css?v=10">
+<script>try{var c=JSON.parse(localStorage.getItem("bingo_cfg")||"{}");if(c.tema)document.documentElement.dataset.tema=c.tema;if(JSON.parse(localStorage.getItem("bingo_modo_visual")||"0")==="infantil")document.documentElement.dataset.modo="infantil";}catch(e){}</script>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<div id="aviso" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="cena.js?v=10"></script>
+<script src="brincadeiras.js?v=10"></script>
+<script src="app.js?v=10"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    var tinha = !!navigator.serviceWorker.controller, recarregou = false;
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) { r.update(); }).catch(function () {});
+    navigator.serviceWorker.addEventListener("controllerchange", function () { if (tinha && !recarregou) { recarregou = true; location.reload(); } });
+  }
+</script>
+</body>
+</html>
