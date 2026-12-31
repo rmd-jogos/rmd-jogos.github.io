@@ -1,0 +1,30 @@
+{
+ "name": "RMD Dominó da Arca",
+ "short_name": "Dominó da Arca",
+ "id": "/domino/",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#1a5fa8",
+ "theme_color": "#1a5fa8",
+ "description": "Junte os casais de bichos e encha a arca de Noé.",
+ "icons": [
+  {
+   "src": "icones/icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/icone-mascaravel-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

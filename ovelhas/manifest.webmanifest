@@ -1,0 +1,30 @@
+{
+ "name": "RMD Ovelhas do Bom Pastor",
+ "short_name": "Bom Pastor",
+ "id": "/ovelhas/",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#3f9ad8",
+ "theme_color": "#3f9ad8",
+ "description": "Leve as ovelhas até o Bom Pastor e cuidado com o lobo.",
+ "icons": [
+  {
+   "src": "icones/icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/icone-mascaravel-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

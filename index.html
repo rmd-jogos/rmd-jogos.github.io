@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RMD Jogos">
 <meta property="og:title" content="RMD Jogos">
-<meta property="og:description" content="21 jogos para brincar sozinho ou com a turma. É só abrir, escolher e jogar.">
+<meta property="og:description" content="25 jogos para brincar sozinho ou com a turma. É só abrir, escolher e jogar.">
 <meta property="og:url" content="https://rmd-jogos.github.io/">
 <meta property="og:image" content="https://rmd-jogos.github.io/jogos/cartao.jpg">
 <meta property="og:image:width" content="1200">
@@ -68,6 +68,10 @@ label{display:grid;gap:5px}input{min-height:54px;border:4px solid var(--n);borde
 <dialog id="d"><form method="dialog"><h2>Ajustes</h2><fieldset><legend>Cores da tela</legend><div class="temas"><button type="button" data-t="claro" style="background:#ffd21f;color:#0b2a55">Claro</button><button type="button" data-t="medio" style="background:#3f8cf0;color:#fff">Médio</button><button type="button" data-t="escuro" style="background:#101c46;color:#fff">Escuro</button></div></fieldset><label>Nome que aparece no topo<input id="inome" maxlength="28" placeholder="RMD Jogos"></label><button class="jogar" value="ok">Pronto</button></form></dialog>
 <script>
 const J = [ // pasta, nome, frase, onde aparece
+  ['canaa', 'Rumo a Canaã', 'O mar se abre! Caminhe do Egito à Terra Prometida.', 'so turma 3d tab'],
+  ['ovelhas', 'Ovelhas do Bom Pastor', 'Leve o rebanho para casa e cuidado com o lobo.', 'so turma 3d tab'],
+  ['dama', 'Dama no Vale de Elá', 'Israel contra os filisteus, com Davi e Golias.', 'so turma 3d tab'],
+  ['domino', 'Dominó da Arca', 'Junte dois bichos iguais, e o casal corre para a arca.', 'so turma 3d tab'],
   ['camelos', 'Corrida de Camelos', 'Toque rápido, fuja da areia fofa e chegue primeiro.', 'so turma 3d'],
   ['balanca', 'Arca Balança', 'Ponha os bichos na arca sem deixar virar.', 'so turma 3d'],
   ['davi', 'Davi e Golias', 'Gire a funda e solte na hora certa.', 'so turma 3d'],
@@ -89,11 +93,11 @@ const J = [ // pasta, nome, frase, onde aparece
   ['leilao', 'Leilão Maluco', 'Dê lances em caixas surpresa. Pode vir prêmio ou mico!', 'turma'],
   ['impostor', 'Impostor', 'Todos sabem a palavra, menos um. Descubra quem é.', 'turma'],
   ['cidade', 'Cidade Dorme', 'Ache os infiltrados antes que o muro pare.', 'turma']];
-const F = [['', 'Todos'], ['so', 'Jogar sozinho'], ['turma', 'Com a turma'], ['memo', 'Memória'], ['3d', 'Em 3D'], ['quiz', 'Perguntas da Bíblia']];
+const F = [['', 'Todos'], ['so', 'Jogar sozinho'], ['turma', 'Com a turma'], ['tab', 'Tabuleiro'], ['memo', 'Memória'], ['3d', 'Em 3D'], ['quiz', 'Perguntas da Bíblia']];
 const $ = (s) => document.querySelector(s), le = (k) => { try { return localStorage.getItem('rmd3d_' + k) || ''; } catch { return ''; } }, grava = (k, v) => { try { localStorage.setItem('rmd3d_' + k, v); } catch {} };
 const mostra = (f) => { document.querySelectorAll('.filtros button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === f)); $('.grade').innerHTML = J.filter((j) => !f || j[3].split(' ').includes(f)).map(([p, n, t, q]) => `<a class="jogo" href="${p}/"><img src="jogos/fotos/${p}.jpg" alt="" loading="lazy" width="640" height="427"><div><img src="${p}/icones/icone-192.png" alt="" loading="lazy"><b class="t">${n}</b></div><p>${t}</p><div class="pe" style="display:flex"><small>${q.includes('so') ? 'Sozinho ou com a turma' : 'Com a turma'}</small><span class="jogar">Jogar</span></div></a>`).join(''); };
 $('.filtros').innerHTML = F.map(([f, n]) => `<button data-f="${f}">${n}</button>`).join(''); $('.filtros').onclick = (e) => { const b = e.target.closest('button'); if (b) mostra(b.dataset.f); }; mostra('');
-const d = J[Math.floor(Date.now() / 864e5) % 6]; $('#capa').href = `${d[0]}/`; $('#capa img').src = `jogos/fotos/${d[0]}-g.jpg`; $('#capa h2').textContent = d[1];
+const d = J[Math.floor(Date.now() / 864e5) % 10]; $('#capa').href = `${d[0]}/`; $('#capa img').src = `jogos/fotos/${d[0]}-g.jpg`; $('#capa h2').textContent = d[1];
 const nome = () => { const n = le('marca') || 'RMD Jogos'; $('#nome').textContent = n; document.title = n; }, tema = (t) => { document.documentElement.dataset.tema = t; $('meta[name=theme-color]').content = { claro: '#ffd21f', medio: '#3f8cf0', escuro: '#101c46' }[t]; document.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === t)); };
 nome(); tema(le('tema') || 'claro'); document.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { grava('tema', b.dataset.t); tema(b.dataset.t); }; }); $('#ajustes').onclick = () => { $('#inome').value = le('marca'); $('#d').showModal(); }; $('#d').onclose = () => { grava('marca', $('#inome').value.trim()); nome(); };
 let pede; addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pede = e; $('#instala').hidden = false; }); $('#instala').onclick = () => { $('#instala').hidden = true; if (pede) pede.prompt(); };

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<title>RMD Dominó da Arca</title>
+<meta name="description" content="Junte os casais de bichos e encha a arca de Noé.">
+<meta name="theme-color" content="#1a5fa8">
+<meta property="og:title" content="Dominó da Arca">
+<meta property="og:description" content="Junte os casais de bichos e encha a arca de Noé.">
+<meta property="og:image" content="https://rmd-jogos.github.io/jogos/fotos/domino-g.jpg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dominó da Arca">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/apple-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{document.documentElement.dataset.tema=localStorage.getItem('rmd3d_tema')||'claro'}catch{}</script>
+<link rel="stylesheet" href="../tabuleiro/estilo.css">
+</head>
+<body data-jogo="domino">
+<canvas id="mundo" aria-label="Dominó da Arca em 3D"></canvas>
+<div id="casca"></div>
+<p id="erro" hidden>Este aparelho não conseguiu abrir o jogo em 3D. Tente em outro celular ou atualize o navegador.</p>
+<script src="../jogos/motor/qrcode.js"></script>
+<script type="module" src="../tabuleiro/tabuleiro.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  // versão nova: a página percebe sozinha (ao abrir, ao voltar para ela e a cada 5 minutos) e só recarrega fora da partida
+  const sw = navigator.serviceWorker, tinha = !!sw.controller; let nova = false; const livre = () => !document.querySelector('#menu').hidden, troca = () => { if (nova && livre()) { nova = false; location.reload(); } };
+  sw.register('sw.js', { updateViaCache: 'none' }).then((r) => { const ve = () => r.update().catch(() => {}); ve(); setInterval(ve, 3e5); document.addEventListener('visibilitychange', () => { if (!document.hidden) ve(); }); }).catch(() => {});
+  sw.addEventListener('controllerchange', () => { if (tinha) { nova = true; troca(); } }); setInterval(troca, 2000);
+}
+</script>
+</body>
+</html>
